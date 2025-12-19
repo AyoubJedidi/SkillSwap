@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+
+{% block title %}Request Exchange - SkillSwap{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body">
+                <h2 class="card-title mb-4">
+                    <i class="fas fa-handshake"></i> Request Skill Exchange
+                </h2>
+
+                <div class="alert alert-info">
+                    <strong>Requesting exchange with:</strong> {{ receiver.username }}
+                </div>
+
+                <form method="post">
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label for="{{ form.skill_offered.id_for_label }}" class="form-label">
+                            Skill You're Offering *
+                        </label>
+                        {{ form.skill_offered }}
+                        {% if form.skill_offered.errors %}
+                            <div class="text-danger">{{ form.skill_offered.errors }}</div>
+                        {% endif %}
+                        <small class="form-text text-muted">
+                            Choose from your skills that {{ receiver.username }} wants to learn
+                        </small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.skill_wanted.id_for_label }}" class="form-label">
+                            Skill You Want to Learn *
+                        </label>
+                        {{ form.skill_wanted }}
+                        {% if form.skill_wanted.errors %}
+                            <div class="text-danger">{{ form.skill_wanted.errors }}</div>
+                        {% endif %}
+                        <small class="form-text text-muted">
+                            Choose from skills {{ receiver.username }} can teach
+                        </small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.message.id_for_label }}" class="form-label">
+                            Message *
+                        </label>
+                        {{ form.message }}
+                        {% if form.message.errors %}
+                            <div class="text-danger">{{ form.message.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.preferred_method.id_for_label }}" class="form-label">
+                            Preferred Method *
+                        </label>
+                        {{ form.preferred_method }}
+                        {% if form.preferred_method.errors %}
+                            <div class="text-danger">{{ form.preferred_method.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.proposed_duration.id_for_label }}" class="form-label">
+                            Proposed Duration
+                        </label>
+                        {{ form.proposed_duration }}
+                        {% if form.proposed_duration.errors %}
+                            <div class="text-danger">{{ form.proposed_duration.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'profile' receiver.username %}" class="btn btn-secondary">
+                            <i class="fas fa-times"></i> Cancel
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-paper-plane"></i> Send Request
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

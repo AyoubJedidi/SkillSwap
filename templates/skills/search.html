@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+
+{% block title %}Search Skills - SkillSwap{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2><i class="fas fa-search"></i> Search Skills</h2>
+        <p class="text-muted">Find users who can teach the skills you want to learn</p>
+    </div>
+</div>
+
+<!-- Search Form -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <form method="get" class="row g-3">
+                    <div class="col-md-8">
+                        <label for="q" class="form-label">Search Skills</label>
+                        <input type="text" class="form-control" id="q" name="q"
+                               value="{{ query }}" placeholder="Search for a skill...">
+                    </div>
+                    <div class="col-md-4">
+                        <label for="skill" class="form-label">Or Select Skill</label>
+                        <select class="form-control" id="skill" name="skill">
+                            <option value="">All Skills</option>
+                            {% for category in categories %}
+                                <optgroup label="{{ category.name }}">
+                                    {% for skill in category.skills.all %}
+                                        <option value="{{ skill.id }}" {% if skill_id == skill.id|stringformat:"s" %}selected{% endif %}>
+                                            {{ skill.name }}
+                                        </option>
+                                    {% endfor %}
+                                </optgroup>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-search"></i> Search
+                        </button>
+                        <a href="{% url 'skill_search' %}" class="btn btn-secondary">
+                            <i class="fas fa-redo"></i> Reset
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Results -->
+<div class="row">
+    <div class="col-12">
+        {% if results %}
+            <h4 class="mb-3">Found {{ results.count }} result{{ results.count|pluralize }}</h4>
+            <div class="row">
+                {% for user_skill in results %}
+                    <div class="col-md-6 mb-3">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="d-flex align-items-start">
+                                    {% if user_skill.user.profile.profile_picture %}
+                                        <img src="{{ user_skill.user.profile.profile_picture.url }}"
+                                             alt="{{ user_skill.user.username }}"
+                                             style="width: 60px; height: 60px; border-radius: 50%; object-fit: cover;"
+                                             class="me-3">
+                                    {% else %}
+                                        <div class="d-flex align-items-center justify-content-center bg-primary text-white me-3"
+                                             style="width: 60px; height: 60px; border-radius: 50%;">
+                                            {{ user_skill.user.username|first|upper }}
+                                        </div>
+                                    {% endif %}
+                                    <div class="flex-grow-1">
+                                        <h5 class="mb-1">
+                                            <a href="{% url 'profile' user_skill.user.username %}">
+                                                {{ user_skill.user.username }}
+                                            </a>
+                                        </h5>
+                                        <p class="mb-1">
+                                            <strong>Skill:</strong> {{ user_skill.skill.name }}
+                                        </p>
+                                        <p class="mb-1 text-muted">
+                                            <small>
+                                                <i class="fas fa-signal"></i> {{ user_skill.get_proficiency_level_display }}
+                                                {% if user_skill.years_of_experience > 0 %}
+                                                    | <i class="fas fa-calendar"></i> {{ user_skill.years_of_experience }} year{{ user_skill.years_of_experience|pluralize }}
+                                                {% endif %}
+                                            </small>
+                                        </p>
+                                        {% if user_skill.description %}
+                                            <p class="mb-2">{{ user_skill.description|truncatewords:20 }}</p>
+                                        {% endif %}
+                                        {% if user.is_authenticated and user != user_skill.user %}
+                                            <a href="{% url 'create_exchange_request' user_skill.user.username %}" class="btn btn-sm btn-primary">
+                                                <i class="fas fa-handshake"></i> Request Exchange
+                                            </a>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% elif query or skill_id %}
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle"></i> No results found. Try a different search term.
+            </div>
+        {% else %}
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle"></i> Enter a search term or select a skill to find users who can teach it.
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,526 @@
+<!-- templates/users/login.html -->
+{% extends 'base.html' %}
+
+{% block title %}Login - SkillSwap{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <h2 class="card-title text-center mb-4">
+                    <i class="fas fa-sign-in-alt"></i> Login to SkillSwap
+                </h2>
+
+                <form method="post">
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label for="id_username" class="form-label">Username</label>
+                        <input type="text" name="username" class="form-control" id="id_username" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="id_password" class="form-label">Password</label>
+                        <input type="password" name="password" class="form-control" id="id_password" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-sign-in-alt"></i> Login
+                    </button>
+                </form>
+
+                <hr>
+
+                <p class="text-center mb-0">
+                    Don't have an account?
+                    <a href="{% url 'register' %}">Register here</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+<!-- ============================================ -->
+<!-- templates/users/register.html -->
+{% extends 'base.html' %}
+
+{% block title %}Register - SkillSwap{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <h2 class="card-title text-center mb-4">
+                    <i class="fas fa-user-plus"></i> Join SkillSwap
+                </h2>
+
+                <form method="post">
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label for="{{ form.username.id_for_label }}" class="form-label">Username</label>
+                        {{ form.username }}
+                        {% if form.username.errors %}
+                            <div class="text-danger">{{ form.username.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.email.id_for_label }}" class="form-label">Email</label>
+                        {{ form.email }}
+                        {% if form.email.errors %}
+                            <div class="text-danger">{{ form.email.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.password1.id_for_label }}" class="form-label">Password</label>
+                        {{ form.password1 }}
+                        {% if form.password1.errors %}
+                            <div class="text-danger">{{ form.password1.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.password2.id_for_label }}" class="form-label">Confirm Password</label>
+                        {{ form.password2 }}
+                        {% if form.password2.errors %}
+                            <div class="text-danger">{{ form.password2.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-user-plus"></i> Create Account
+                    </button>
+                </form>
+
+                <hr>
+
+                <p class="text-center mb-0">
+                    Already have an account?
+                    <a href="{% url 'login' %}">Login here</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+<!-- ============================================ -->
+<!-- templates/users/profile.html -->
+{% extends 'base.html' %}
+
+{% block title %}{{ profile_user.username }}'s Profile - SkillSwap{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Profile Header -->
+    <div class="col-12 mb-4">
+        <div class="card">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 text-center">
+                        {% if profile.profile_picture %}
+                            <img src="{{ profile.profile_picture.url }}" alt="{{ profile_user.username }}" class="profile-avatar">
+                        {% else %}
+                            <div class="profile-avatar d-flex align-items-center justify-content-center bg-primary text-white" style="font-size: 3rem;">
+                                {{ profile_user.username|first|upper }}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="col-md-9">
+                        <h2>{{ profile_user.get_full_name|default:profile_user.username }}</h2>
+
+                        {% if profile.profession %}
+                            <p class="text-muted mb-2">
+                                <i class="fas fa-briefcase"></i> {{ profile.profession }}
+                            </p>
+                        {% endif %}
+
+                        {% if profile.location %}
+                            <p class="text-muted mb-2">
+                                <i class="fas fa-map-marker-alt"></i> {{ profile.location }}
+                            </p>
+                        {% endif %}
+
+                        <div class="mb-3">
+                            <span class="rating-stars">
+                                {% for i in "12345" %}
+                                    {% if forloop.counter <= profile.rating %}
+                                        <i class="fas fa-star"></i>
+                                    {% else %}
+                                        <i class="far fa-star"></i>
+                                    {% endif %}
+                                {% endfor %}
+                            </span>
+                            <span class="text-muted">({{ profile.rating|floatformat:1 }} / {{ profile.total_exchanges }} exchanges)</span>
+                        </div>
+
+                        {% if profile.bio %}
+                            <p class="mb-3">{{ profile.bio }}</p>
+                        {% endif %}
+
+                        <div class="mb-3">
+                            {% if profile.available_for_exchange %}
+                                <span class="badge bg-success">
+                                    <i class="fas fa-check-circle"></i> Available for Exchange
+                                </span>
+                            {% else %}
+                                <span class="badge bg-secondary">
+                                    <i class="fas fa-times-circle"></i> Not Available
+                                </span>
+                            {% endif %}
+
+                            <span class="badge bg-info">{{ profile.experience_level|title }}</span>
+                        </div>
+
+                        {% if is_own_profile %}
+                            <a href="{% url 'profile_edit' %}" class="btn btn-primary">
+                                <i class="fas fa-edit"></i> Edit Profile
+                            </a>
+                        {% else %}
+                            <a href="{% url 'create_exchange_request' profile_user.username %}" class="btn btn-primary">
+                                <i class="fas fa-handshake"></i> Request Exchange
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Skills Section -->
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h4 class="card-title">
+                    <i class="fas fa-chalkboard-teacher text-success"></i> Can Teach
+                </h4>
+                <hr>
+                {% if skills_can_teach %}
+                    {% for user_skill in skills_can_teach %}
+                        <div class="mb-3">
+                            <h5>{{ user_skill.skill.name }}</h5>
+                            <span class="badge bg-success">{{ user_skill.proficiency_level|title }}</span>
+                            {% if user_skill.years_of_experience %}
+                                <span class="badge bg-info">{{ user_skill.years_of_experience }} years</span>
+                            {% endif %}
+                            {% if user_skill.description %}
+                                <p class="text-muted mt-2">{{ user_skill.description }}</p>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted">No skills listed yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h4 class="card-title">
+                    <i class="fas fa-graduation-cap text-primary"></i> Want to Learn
+                </h4>
+                <hr>
+                {% if skills_want_to_learn %}
+                    {% for user_skill in skills_want_to_learn %}
+                        <div class="mb-3">
+                            <h5>{{ user_skill.skill.name }}</h5>
+                            <span class="badge bg-primary">Interested</span>
+                            {% if user_skill.description %}
+                                <p class="text-muted mt-2">{{ user_skill.description }}</p>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted">No skills listed yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Reviews Section -->
+    {% if reviews %}
+    <div class="col-12 mb-4">
+        <div class="card">
+            <div class="card-body">
+                <h4 class="card-title">
+                    <i class="fas fa-comments"></i> Reviews
+                </h4>
+                <hr>
+                {% for review in reviews %}
+                    <div class="mb-3 pb-3 border-bottom">
+                        <div class="d-flex justify-content-between">
+                            <h6>{{ review.reviewer.username }}</h6>
+                            <span class="rating-stars">
+                                {% for i in "12345" %}
+                                    {% if forloop.counter <= review.rating %}
+                                        <i class="fas fa-star"></i>
+                                    {% else %}
+                                        <i class="far fa-star"></i>
+                                    {% endif %}
+                                {% endfor %}
+                            </span>
+                        </div>
+                        <p class="text-muted">{{ review.comment }}</p>
+                        <small class="text-muted">{{ review.created_at|date:"F d, Y" }}</small>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+<!-- ============================================ -->
+<!-- templates/users/profile_edit.html -->
+{% extends 'base.html' %}
+
+{% block title %}Edit Profile - SkillSwap{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="card">
+            <div class="card-body">
+                <h2 class="card-title mb-4">
+                    <i class="fas fa-edit"></i> Edit Your Profile
+                </h2>
+
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+
+                    <h4 class="mb-3">Basic Information</h4>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ user_form.username.id_for_label }}" class="form-label">Username</label>
+                            {{ user_form.username }}
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ user_form.email.id_for_label }}" class="form-label">Email</label>
+                            {{ user_form.email }}
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ user_form.first_name.id_for_label }}" class="form-label">First Name</label>
+                            {{ user_form.first_name }}
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ user_form.last_name.id_for_label }}" class="form-label">Last Name</label>
+                            {{ user_form.last_name }}
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <h4 class="mb-3">Profile Details</h4>
+
+                    <div class="row">
+                        <div class="col-12 mb-3">
+                            <label for="{{ profile_form.bio.id_for_label }}" class="form-label">Bio</label>
+                            {{ profile_form.bio }}
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ profile_form.location.id_for_label }}" class="form-label">Location</label>
+                            {{ profile_form.location }}
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ profile_form.profession.id_for_label }}" class="form-label">Profession</label>
+                            {{ profile_form.profession }}
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ profile_form.experience_level.id_for_label }}" class="form-label">Experience Level</label>
+                            {{ profile_form.experience_level }}
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ profile_form.preferred_contact.id_for_label }}" class="form-label">Preferred Contact</label>
+                            {{ profile_form.preferred_contact }}
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ profile_form.profile_picture.id_for_label }}" class="form-label">Profile Picture</label>
+                            {{ profile_form.profile_picture }}
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ profile_form.cv.id_for_label }}" class="form-label">CV/Resume</label>
+                            {{ profile_form.cv }}
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <h4 class="mb-3">Online Presence</h4>
+
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="{{ profile_form.website.id_for_label }}" class="form-label">Website</label>
+                            {{ profile_form.website }}
+                        </div>
+
+                        <div class="col-md-4 mb-3">
+                            <label for="{{ profile_form.linkedin.id_for_label }}" class="form-label">LinkedIn</label>
+                            {{ profile_form.linkedin }}
+                        </div>
+
+                        <div class="col-md-4 mb-3">
+                            <label for="{{ profile_form.github.id_for_label }}" class="form-label">GitHub</label>
+                            {{ profile_form.github }}
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <div class="mb-3 form-check">
+                        {{ profile_form.available_for_exchange }}
+                        <label for="{{ profile_form.available_for_exchange.id_for_label }}" class="form-check-label">
+                            Available for skill exchange
+                        </label>
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'profile' user.username %}" class="btn btn-secondary">
+                            <i class="fas fa-times"></i> Cancel
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Save Changes
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+<!-- ============================================ -->
+<!-- templates/users/browse.html -->
+{% extends 'base.html' %}
+
+{% block title %}Browse Users - SkillSwap{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2><i class="fas fa-users"></i> Browse Users</h2>
+        <p class="text-muted">Find people to exchange skills with</p>
+    </div>
+</div>
+
+<!-- Filters -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <form method="get" class="row g-3">
+                    <div class="col-md-6">
+                        <label for="location" class="form-label">Location</label>
+                        <input type="text" class="form-control" id="location" name="location"
+                               value="{{ location }}" placeholder="Search by location...">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="category" class="form-label">Skill Category</label>
+                        <select class="form-control" id="category" name="category">
+                            <option value="">All Categories</option>
+                            <!-- Categories will be populated from backend -->
+                        </select>
+                    </div>
+
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-search"></i> Search
+                        </button>
+                        <a href="{% url 'browse_users' %}" class="btn btn-secondary">
+                            <i class="fas fa-redo"></i> Reset
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Users List -->
+<div class="row">
+    {% for user in users %}
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <div class="text-center mb-3">
+                        {% if user.profile.profile_picture %}
+                            <img src="{{ user.profile.profile_picture.url }}" alt="{{ user.username }}"
+                                 style="width: 100px; height: 100px; border-radius: 50%; object-fit: cover;">
+                        {% else %}
+                            <div class="d-inline-flex align-items-center justify-content-center bg-primary text-white"
+                                 style="width: 100px; height: 100px; border-radius: 50%; font-size: 2rem;">
+                                {{ user.username|first|upper }}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <h5 class="card-title text-center">{{ user.username }}</h5>
+
+                    {% if user.profile.profession %}
+                        <p class="text-center text-muted mb-2">{{ user.profile.profession }}</p>
+                    {% endif %}
+
+                    {% if user.profile.location %}
+                        <p class="text-center text-muted mb-2">
+                            <i class="fas fa-map-marker-alt"></i> {{ user.profile.location }}
+                        </p>
+                    {% endif %}
+
+                    <div class="text-center mb-3">
+                        <span class="rating-stars">
+                            {% for i in "12345" %}
+                                {% if forloop.counter <= user.profile.rating %}
+                                    <i class="fas fa-star"></i>
+                                {% else %}
+                                    <i class="far fa-star"></i>
+                                {% endif %}
+                            {% endfor %}
+                        </span>
+                        <small class="text-muted">({{ user.profile.total_exchanges }})</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <strong>Can teach:</strong>
+                        <div>
+                            {% for skill in user.skills_can_teach.all|slice:":3" %}
+                                <span class="skill-badge">{{ skill.skill.name }}</span>
+                            {% empty %}
+                                <span class="text-muted">None listed</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <a href="{% url 'profile' user.username %}" class="btn btn-primary w-100">
+                        <i class="fas fa-eye"></i> View Profile
+                    </a>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <div class="col-12">
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle"></i> No users found. Try adjusting your search criteria.
+            </div>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}

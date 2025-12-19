@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+
+{% block title %}My Skills - SkillSwap{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2><i class="fas fa-star"></i> My Skills</h2>
+        <p class="text-muted">Manage the skills you can teach and want to learn</p>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Skills I Can Teach -->
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h4 class="mb-0"><i class="fas fa-chalkboard-teacher"></i> Skills I Can Teach</h4>
+                <a href="{% url 'add_skill_can_teach' %}" class="btn btn-sm btn-primary">
+                    <i class="fas fa-plus"></i> Add Skill
+                </a>
+            </div>
+            <div class="card-body">
+                {% if skills_can_teach %}
+                    <div class="list-group">
+                        {% for user_skill in skills_can_teach %}
+                            <div class="list-group-item">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <h5 class="mb-1">{{ user_skill.skill.name }}</h5>
+                                        <p class="mb-1 text-muted">
+                                            <small>
+                                                <i class="fas fa-signal"></i> {{ user_skill.get_proficiency_level_display }}
+                                                {% if user_skill.years_of_experience > 0 %}
+                                                    | <i class="fas fa-calendar"></i> {{ user_skill.years_of_experience }} year{{ user_skill.years_of_experience|pluralize }}
+                                                {% endif %}
+                                            </small>
+                                        </p>
+                                        {% if user_skill.description %}
+                                            <p class="mb-0">{{ user_skill.description|truncatewords:15 }}</p>
+                                        {% endif %}
+                                    </div>
+                                    <div>
+                                        <a href="{% url 'delete_skill_can_teach' user_skill.pk %}" class="btn btn-sm btn-danger">
+                                            <i class="fas fa-trash"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i> You haven't added any skills you can teach yet.
+                        <a href="{% url 'add_skill_can_teach' %}">Add your first skill!</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Skills I Want to Learn -->
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h4 class="mb-0"><i class="fas fa-graduation-cap"></i> Skills I Want to Learn</h4>
+                <a href="{% url 'add_skill_want_to_learn' %}" class="btn btn-sm btn-primary">
+                    <i class="fas fa-plus"></i> Add Skill
+                </a>
+            </div>
+            <div class="card-body">
+                {% if skills_want_to_learn %}
+                    <div class="list-group">
+                        {% for skill_wanted in skills_want_to_learn %}
+                            <div class="list-group-item">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <h5 class="mb-1">{{ skill_wanted.skill.name }}</h5>
+                                        <p class="mb-1 text-muted">
+                                            <small>
+                                                <i class="fas fa-bullseye"></i> Goal: {{ skill_wanted.get_proficiency_goal_display }}
+                                                | <i class="fas fa-exclamation-circle"></i> {{ skill_wanted.get_priority_display }} Priority
+                                            </small>
+                                        </p>
+                                        {% if skill_wanted.reason %}
+                                            <p class="mb-0">{{ skill_wanted.reason|truncatewords:15 }}</p>
+                                        {% endif %}
+                                    </div>
+                                    <div>
+                                        <a href="{% url 'delete_skill_want_to_learn' skill_wanted.pk %}" class="btn btn-sm btn-danger">
+                                            <i class="fas fa-trash"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i> You haven't added any skills you want to learn yet.
+                        <a href="{% url 'add_skill_want_to_learn' %}">Add your first learning goal!</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

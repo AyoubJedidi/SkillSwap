@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+
+{% block title %}Leave Review - SkillSwap{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body">
+                <h2 class="card-title mb-4">
+                    <i class="fas fa-star"></i> Leave a Review
+                </h2>
+
+                <div class="alert alert-info mb-4">
+                    <strong>Reviewing exchange with:</strong> {{ reviewed_user.username }}
+                </div>
+
+                <form method="post">
+                    {% csrf_token %}
+
+                    <div class="mb-4">
+                        <label class="form-label">Overall Rating *</label>
+                        <div>
+                            {{ form.rating }}
+                        </div>
+                        {% if form.rating.errors %}
+                            <div class="text-danger">{{ form.rating.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.teaching_quality.id_for_label }}" class="form-label">
+                            Teaching Quality
+                        </label>
+                        {{ form.teaching_quality }}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.punctuality.id_for_label }}" class="form-label">
+                            Punctuality
+                        </label>
+                        {{ form.punctuality }}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.communication.id_for_label }}" class="form-label">
+                            Communication
+                        </label>
+                        {{ form.communication }}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.comment.id_for_label }}" class="form-label">
+                            Comment
+                        </label>
+                        {{ form.comment }}
+                        {% if form.comment.errors %}
+                            <div class="text-danger">{{ form.comment.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3 form-check">
+                        {{ form.would_exchange_again }}
+                        <label for="{{ form.would_exchange_again.id_for_label }}" class="form-check-label">
+                            I would exchange skills with this person again
+                        </label>
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'exchange_detail' exchange.pk %}" class="btn btn-secondary">
+                            <i class="fas fa-times"></i> Cancel
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-paper-plane"></i> Submit Review
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

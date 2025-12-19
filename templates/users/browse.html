@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+
+{% block title %}Browse Users - SkillSwap{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2><i class="fas fa-users"></i> Browse Users</h2>
+        <p class="text-muted">Discover users available for skill exchange</p>
+    </div>
+</div>
+
+<!-- Search and Filters -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <form method="get" class="row g-3">
+                    <div class="col-md-6">
+                        <label for="location" class="form-label">Location</label>
+                        <input type="text" class="form-control" id="location" name="location"
+                               value="{{ location }}" placeholder="Search by location...">
+                    </div>
+                    <div class="col-md-6">
+                        <label for="category" class="form-label">Skill Category</label>
+                        <select class="form-control" id="category" name="category">
+                            <option value="">All Categories</option>
+                            {% for cat in categories %}
+                                <option value="{{ cat.id }}" {% if category == cat.id|stringformat:"s" %}selected{% endif %}>
+                                    {{ cat.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-search"></i> Search
+                        </button>
+                        <a href="{% url 'browse_users' %}" class="btn btn-secondary">
+                            <i class="fas fa-redo"></i> Reset
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Users List -->
+<div class="row">
+    {% if users %}
+        {% for user_obj in users %}
+            <div class="col-md-6 mb-3">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="d-flex align-items-start">
+                            {% if user_obj.profile.profile_picture %}
+                                <img src="{{ user_obj.profile.profile_picture.url }}"
+                                     alt="{{ user_obj.username }}"
+                                     style="width: 80px; height: 80px; border-radius: 50%; object-fit: cover;"
+                                     class="me-3">
+                            {% else %}
+                                <div class="d-flex align-items-center justify-content-center bg-primary text-white me-3"
+                                     style="width: 80px; height: 80px; border-radius: 50%;">
+                                    {{ user_obj.username|first|upper }}
+                                </div>
+                            {% endif %}
+                            <div class="flex-grow-1">
+                                <h5 class="mb-1">
+                                    <a href="{% url 'profile' user_obj.username %}">
+                                        {{ user_obj.get_full_name|default:user_obj.username }}
+                                    </a>
+                                </h5>
+                                <p class="text-muted mb-1">@{{ user_obj.username }}</p>
+                                
+                                {% if user_obj.profile.location %}
+                                    <p class="mb-1">
+                                        <i class="fas fa-map-marker-alt"></i> {{ user_obj.profile.location }}
+                                    </p>
+                                {% endif %}
+                                
+                                {% if user_obj.profile.profession %}
+                                    <p class="mb-1">
+                                        <i class="fas fa-briefcase"></i> {{ user_obj.profile.profession }}
+                                    </p>
+                                {% endif %}
+
+                                {% if user_obj.profile.rating > 0 %}
+                                    <p class="mb-2">
+                                        <i class="fas fa-star rating-stars"></i> 
+                                        <strong>{{ user_obj.profile.rating }}</strong> / 5.0
+                                        <span class="text-muted">({{ user_obj.profile.total_exchanges }} exchange{{ user_obj.profile.total_exchanges|pluralize }})</span>
+                                    </p>
+                                {% endif %}
+
+                                {% if user.is_authenticated and user != user_obj %}
+                                    <a href="{% url 'create_exchange_request' user_obj.username %}" class="btn btn-sm btn-primary">
+                                        <i class="fas fa-handshake"></i> Request Exchange
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="col-12">
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle"></i> No users found matching your criteria.
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+

@@ -1,0 +1,202 @@
+{% extends 'base.html' %}
+
+{% block title %}Exchange Details - SkillSwap{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'my_exchanges' %}">My Exchanges</a></li>
+                <li class="breadcrumb-item active">Exchange Details</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">Exchange Details</h4>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <h5>Requester</h5>
+                        <div class="d-flex align-items-center mb-2">
+                            {% if exchange.requester.profile.profile_picture %}
+                                <img src="{{ exchange.requester.profile.profile_picture.url }}"
+                                     alt="{{ exchange.requester.username }}"
+                                     style="width: 50px; height: 50px; border-radius: 50%; object-fit: cover;"
+                                     class="me-3">
+                            {% else %}
+                                <div class="d-flex align-items-center justify-content-center bg-primary text-white me-3"
+                                     style="width: 50px; height: 50px; border-radius: 50%;">
+                                    {{ exchange.requester.username|first|upper }}
+                                </div>
+                            {% endif %}
+                            <div>
+                                <a href="{% url 'profile' exchange.requester.username %}">
+                                    {{ exchange.requester.username }}
+                                </a>
+                            </div>
+                        </div>
+                        <p><strong>Offers:</strong> {{ exchange.skill_offered.name }}</p>
+                    </div>
+
+                    <div class="col-md-6">
+                        <h5>Receiver</h5>
+                        <div class="d-flex align-items-center mb-2">
+                            {% if exchange.receiver.profile.profile_picture %}
+                                <img src="{{ exchange.receiver.profile.profile_picture.url }}"
+                                     alt="{{ exchange.receiver.username }}"
+                                     style="width: 50px; height: 50px; border-radius: 50%; object-fit: cover;"
+                                     class="me-3">
+                            {% else %}
+                                <div class="d-flex align-items-center justify-content-center bg-primary text-white me-3"
+                                     style="width: 50px; height: 50px; border-radius: 50%;">
+                                    {{ exchange.receiver.username|first|upper }}
+                                </div>
+                            {% endif %}
+                            <div>
+                                <a href="{% url 'profile' exchange.receiver.username %}">
+                                    {{ exchange.receiver.username }}
+                                </a>
+                            </div>
+                        </div>
+                        <p><strong>Wants:</strong> {{ exchange.skill_wanted.name }}</p>
+                    </div>
+                </div>
+
+                <hr>
+
+                <div class="mb-3">
+                    <h5>Status</h5>
+                    {% if exchange.status == 'pending' %}
+                        <span class="badge bg-warning">Pending</span>
+                    {% elif exchange.status == 'accepted' %}
+                        <span class="badge bg-success">Active</span>
+                    {% elif exchange.status == 'completed' %}
+                        <span class="badge bg-secondary">Completed</span>
+                    {% elif exchange.status == 'rejected' %}
+                        <span class="badge bg-danger">Rejected</span>
+                    {% endif %}
+                </div>
+
+                <div class="mb-3">
+                    <h5>Exchange Method</h5>
+                    <p>{{ exchange.get_preferred_method_display }}</p>
+                </div>
+
+                {% if exchange.proposed_duration %}
+                    <div class="mb-3">
+                        <h5>Proposed Duration</h5>
+                        <p>{{ exchange.proposed_duration }}</p>
+                    </div>
+                {% endif %}
+
+                <div class="mb-3">
+                    <h5>Message</h5>
+                    <p>{{ exchange.message }}</p>
+                </div>
+
+                <div class="mb-3">
+                    <h5>Timeline</h5>
+                    <ul class="list-unstyled">
+                        <li><i class="fas fa-calendar"></i> <strong>Created:</strong> {{ exchange.created_at|date:"F d, Y g:i A" }}</li>
+                        {% if exchange.accepted_at %}
+                            <li><i class="fas fa-check"></i> <strong>Accepted:</strong> {{ exchange.accepted_at|date:"F d, Y g:i A" }}</li>
+                        {% endif %}
+                        {% if exchange.completed_at %}
+                            <li><i class="fas fa-flag-checkered"></i> <strong>Completed:</strong> {{ exchange.completed_at|date:"F d, Y g:i A" }}</li>
+                        {% endif %}
+                    </ul>
+                </div>
+
+                {% if exchange.status == 'pending' and exchange.receiver == user %}
+                    <hr>
+                    <div class="d-flex justify-content-end">
+                        <form method="post" action="{% url 'reject_exchange' exchange.pk %}" class="me-2">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-danger">
+                                <i class="fas fa-times"></i> Reject
+                            </button>
+                        </form>
+                        <form method="post" action="{% url 'accept_exchange' exchange.pk %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-check"></i> Accept Exchange
+                            </button>
+                        </form>
+                    </div>
+                {% endif %}
+
+                {% if exchange.status == 'accepted' %}
+                    <hr>
+                    <form method="post" action="{% url 'complete_exchange' exchange.pk %}"
+                          onsubmit="return confirm('Mark this exchange as complete?');">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-success w-100">
+                            <i class="fas fa-flag-checkered"></i> Mark as Complete
+                        </button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Sessions</h5>
+            </div>
+            <div class="card-body">
+                {% if exchange.sessions.all %}
+                    {% for session in exchange.sessions.all %}
+                        <div class="mb-3 pb-3 border-bottom">
+                            <div class="d-flex justify-content-between">
+                                <strong>Session {{ forloop.counter }}</strong>
+                                {% if session.completed %}
+                                    <span class="badge bg-success">Completed</span>
+                                {% else %}
+                                    <span class="badge bg-warning">Scheduled</span>
+                                {% endif %}
+                            </div>
+                            <p class="mb-1 text-muted">
+                                <i class="fas fa-calendar"></i> {{ session.date|date:"F d, Y" }}
+                            </p>
+                            <p class="mb-0 text-muted">
+                                <i class="fas fa-clock"></i> {{ session.duration_minutes }} minutes
+                            </p>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted mb-0">No sessions scheduled yet.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if exchange.status == 'completed' %}
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h5 class="mb-0">Review</h5>
+                </div>
+                <div class="card-body">
+                    {% if not has_reviewed %}
+                        <p class="text-muted">You haven't left a review yet.</p>
+                        <a href="{% url 'leave_review' exchange.pk %}" class="btn btn-warning w-100">
+                            <i class="fas fa-star"></i> Leave Review
+                        </a>
+                    {% else %}
+                        <p class="text-success">
+                            <i class="fas fa-check-circle"></i> Review submitted
+                        </p>
+                    {% endif %}
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+

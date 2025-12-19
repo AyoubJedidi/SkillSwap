@@ -1,0 +1,573 @@
+<!-- templates/skills/browse_skills.html -->
+{% extends 'base.html' %}
+
+{% block title %}Browse Skills - SkillSwap{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2><i class="fas fa-lightbulb"></i> Browse Skills</h2>
+        <p class="text-muted">Explore available skills and find what you want to learn</p>
+    </div>
+</div>
+
+<!-- Search and Filters -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <form method="get" class="row g-3">
+                    <div class="col-md-8">
+                        <label for="search" class="form-label">Search Skills</label>
+                        <input type="text" class="form-control" id="search" name="search"
+                               value="{{ search }}" placeholder="Search for a skill...">
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="category" class="form-label">Category</label>
+                        <select class="form-control" id="category" name="category">
+                            <option value="">All Categories</option>
+                            {% for cat in categories %}
+                                <option value="{{ cat.id }}" {% if category == cat.id|stringformat:"s" %}selected{% endif %}>
+                                    {{ cat.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-search"></i> Search
+                        </button>
+                        <a href="{% url 'browse_skills' %}" class="btn btn-secondary">
+                            <i class="fas fa-redo"></i> Reset
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Categories Grid -->
+{% if not search and not category %}
+<div class="row mb-5">
+    <div class="col-12 mb-3">
+        <h3>Popular Categories</h3>
+    </div>
+
+    {% for cat in categories %}
+        <div class="col-md-4 col-lg-3 mb-4">
+            <a href="?category={{ cat.id }}" class="text-decoration-none">
+                <div class="card text-center h-100">
+                    <div class="card-body">
+                        <h4 class="mb-3">
+                            <i class="fas fa-{{ cat.icon|default:'star' }} fa-2x" style="color: #6366f1;"></i>
+                        </h4>
+                        <h5 class="card-title">{{ cat.name }}</h5>
+                        <p class="text-muted">{{ cat.skills.count }} skills</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- Skills List -->
+<div class="row">
+    <div class="col-12 mb-3">
+        <h3>
+            {% if search %}
+                Search Results for "{{ search }}"
+            {% elif category %}
+                Skills in {{ selected_category.name }}
+            {% else %}
+                All Skills
+            {% endif %}
+        </h3>
+    </div>
+
+    {% for skill in skills %}
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="fas fa-star text-warning"></i> {{ skill.name }}
+                    </h5>
+
+                    <span class="badge bg-primary mb-3">{{ skill.category.name }}</span>
+
+                    {% if skill.description %}
+                        <p class="text-muted">{{ skill.description|truncatewords:20 }}</p>
+                    {% endif %}
+
+                    <div class="mb-3">
+                        <small class="text-muted">
+                            <i class="fas fa-chalkboard-teacher"></i>
+                            {{ skill.users_can_teach.count }} can teach
+                        </small>
+                        <br>
+                        <small class="text-muted">
+                            <i class="fas fa-graduation-cap"></i>
+                            {{ skill.users_want_to_learn.count }} want to learn
+                        </small>
+                    </div>
+
+                    <a href="{% url 'skill_detail' skill.slug %}" class="btn btn-outline-primary btn-sm">
+                        <i class="fas fa-eye"></i> View Details
+                    </a>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <div class="col-12">
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle"></i> No skills found. Try a different search.
+            </div>
+        </div>
+    {% endfor %}
+</div>
+
+<!-- Pagination -->
+{% if skills.has_other_pages %}
+<div class="row mt-4">
+    <div class="col-12">
+        <nav>
+            <ul class="pagination justify-content-center">
+                {% if skills.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ skills.previous_page_number }}{% if search %}&search={{ search }}{% endif %}{% if category %}&category={{ category }}{% endif %}">
+                            Previous
+                        </a>
+                    </li>
+                {% endif %}
+
+                {% for num in skills.paginator.page_range %}
+                    <li class="page-item {% if skills.number == num %}active{% endif %}">
+                        <a class="page-link" href="?page={{ num }}{% if search %}&search={{ search }}{% endif %}{% if category %}&category={{ category }}{% endif %}">
+                            {{ num }}
+                        </a>
+                    </li>
+                {% endfor %}
+
+                {% if skills.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ skills.next_page_number }}{% if search %}&search={{ search }}{% endif %}{% if category %}&category={{ category }}{% endif %}">
+                            Next
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+<!-- ============================================ -->
+<!-- templates/skills/skill_detail.html -->
+{% extends 'base.html' %}
+
+{% block title %}{{ skill.name }} - SkillSwap{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'browse_skills' %}">Skills</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'browse_skills' %}?category={{ skill.category.id }}">{{ skill.category.name }}</a></li>
+                <li class="breadcrumb-item active">{{ skill.name }}</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <h1 class="card-title">
+                    <i class="fas fa-star text-warning"></i> {{ skill.name }}
+                </h1>
+
+                <span class="badge bg-primary mb-3">{{ skill.category.name }}</span>
+
+                {% if skill.description %}
+                    <p class="lead">{{ skill.description }}</p>
+                {% endif %}
+
+                <div class="row text-center mt-4">
+                    <div class="col-md-6">
+                        <h3 class="text-success">{{ skill.users_can_teach.count }}</h3>
+                        <p class="text-muted">People can teach this</p>
+                    </div>
+                    <div class="col-md-6">
+                        <h3 class="text-primary">{{ skill.users_want_to_learn.count }}</h3>
+                        <p class="text-muted">People want to learn this</p>
+                    </div>
+                </div>
+
+                {% if user.is_authenticated %}
+                    <div class="mt-4 text-center">
+                        <a href="{% url 'add_skill' %}?skill={{ skill.id }}&type=can_teach" class="btn btn-success me-2">
+                            <i class="fas fa-plus"></i> I Can Teach This
+                        </a>
+                        <a href="{% url 'add_skill' %}?skill={{ skill.id }}&type=want_to_learn" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> I Want to Learn This
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- People who can teach -->
+<div class="row mb-4">
+    <div class="col-12">
+        <h3><i class="fas fa-chalkboard-teacher text-success"></i> People Who Can Teach</h3>
+    </div>
+
+    {% for user_skill in can_teach_users %}
+        <div class="col-md-6 col-lg-4 mb-3">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex align-items-center mb-2">
+                        {% if user_skill.user.profile.profile_picture %}
+                            <img src="{{ user_skill.user.profile.profile_picture.url }}" alt="{{ user_skill.user.username }}"
+                                 style="width: 50px; height: 50px; border-radius: 50%; object-fit: cover;" class="me-3">
+                        {% else %}
+                            <div class="d-flex align-items-center justify-content-center bg-primary text-white me-3"
+                                 style="width: 50px; height: 50px; border-radius: 50%;">
+                                {{ user_skill.user.username|first|upper }}
+                            </div>
+                        {% endif %}
+
+                        <div>
+                            <h6 class="mb-0">{{ user_skill.user.username }}</h6>
+                            <small class="text-muted">{{ user_skill.user.profile.location|default:"Location not set" }}</small>
+                        </div>
+                    </div>
+
+                    <span class="badge bg-success">{{ user_skill.proficiency_level|title }}</span>
+                    {% if user_skill.years_of_experience %}
+                        <span class="badge bg-info">{{ user_skill.years_of_experience }} years</span>
+                    {% endif %}
+
+                    {% if user_skill.description %}
+                        <p class="text-muted mt-2 mb-2">{{ user_skill.description|truncatewords:15 }}</p>
+                    {% endif %}
+
+                    <a href="{% url 'profile' user_skill.user.username %}" class="btn btn-sm btn-primary w-100">
+                        <i class="fas fa-eye"></i> View Profile
+                    </a>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <div class="col-12">
+            <div class="alert alert-info">
+                No one has listed this skill yet. Be the first!
+            </div>
+        </div>
+    {% endfor %}
+</div>
+
+<!-- People who want to learn -->
+<div class="row">
+    <div class="col-12">
+        <h3><i class="fas fa-graduation-cap text-primary"></i> People Who Want to Learn</h3>
+    </div>
+
+    {% for user_skill in want_to_learn_users %}
+        <div class="col-md-6 col-lg-4 mb-3">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex align-items-center mb-2">
+                        {% if user_skill.user.profile.profile_picture %}
+                            <img src="{{ user_skill.user.profile.profile_picture.url }}" alt="{{ user_skill.user.username }}"
+                                 style="width: 50px; height: 50px; border-radius: 50%; object-fit: cover;" class="me-3">
+                        {% else %}
+                            <div class="d-flex align-items-center justify-content-center bg-primary text-white me-3"
+                                 style="width: 50px; height: 50px; border-radius: 50%;">
+                                {{ user_skill.user.username|first|upper }}
+                            </div>
+                        {% endif %}
+
+                        <div>
+                            <h6 class="mb-0">{{ user_skill.user.username }}</h6>
+                            <small class="text-muted">{{ user_skill.user.profile.location|default:"Location not set" }}</small>
+                        </div>
+                    </div>
+
+                    {% if user_skill.description %}
+                        <p class="text-muted mt-2 mb-2">{{ user_skill.description|truncatewords:15 }}</p>
+                    {% endif %}
+
+                    <a href="{% url 'profile' user_skill.user.username %}" class="btn btn-sm btn-primary w-100">
+                        <i class="fas fa-eye"></i> View Profile
+                    </a>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <div class="col-12">
+            <div class="alert alert-info">
+                No one is looking to learn this skill yet.
+            </div>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}
+
+<!-- ============================================ -->
+<!-- templates/skills/my_skills.html -->
+{% extends 'base.html' %}
+
+{% block title %}My Skills - SkillSwap{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12 d-flex justify-content-between align-items-center">
+        <div>
+            <h2><i class="fas fa-star"></i> My Skills</h2>
+            <p class="text-muted">Manage the skills you can teach and want to learn</p>
+        </div>
+        <a href="{% url 'add_skill' %}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Add Skill
+        </a>
+    </div>
+</div>
+
+<!-- Skills I Can Teach -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0">
+                    <i class="fas fa-chalkboard-teacher"></i> Skills I Can Teach
+                </h4>
+            </div>
+            <div class="card-body">
+                {% if can_teach_skills %}
+                    <div class="row">
+                        {% for user_skill in can_teach_skills %}
+                            <div class="col-md-6 mb-3">
+                                <div class="card">
+                                    <div class="card-body">
+                                        <div class="d-flex justify-content-between align-items-start">
+                                            <div>
+                                                <h5>{{ user_skill.skill.name }}</h5>
+                                                <span class="badge bg-primary">{{ user_skill.skill.category.name }}</span>
+                                                <span class="badge bg-success">{{ user_skill.proficiency_level|title }}</span>
+                                                {% if user_skill.years_of_experience %}
+                                                    <span class="badge bg-info">{{ user_skill.years_of_experience }} years</span>
+                                                {% endif %}
+                                            </div>
+                                            <div class="dropdown">
+                                                <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button"
+                                                        data-bs-toggle="dropdown">
+                                                    <i class="fas fa-ellipsis-v"></i>
+                                                </button>
+                                                <ul class="dropdown-menu">
+                                                    <li>
+                                                        <a class="dropdown-item" href="{% url 'edit_skill' user_skill.id %}">
+                                                            <i class="fas fa-edit"></i> Edit
+                                                        </a>
+                                                    </li>
+                                                    <li>
+                                                        <form method="post" action="{% url 'delete_skill' user_skill.id %}"
+                                                              onsubmit="return confirm('Are you sure?');">
+                                                            {% csrf_token %}
+                                                            <button type="submit" class="dropdown-item text-danger">
+                                                                <i class="fas fa-trash"></i> Remove
+                                                            </button>
+                                                        </form>
+                                                    </li>
+                                                </ul>
+                                            </div>
+                                        </div>
+
+                                        {% if user_skill.description %}
+                                            <p class="text-muted mt-2 mb-0">{{ user_skill.description }}</p>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted mb-0">
+                        You haven't added any skills you can teach yet.
+                        <a href="{% url 'add_skill' %}">Add your first skill</a>
+                    </p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Skills I Want to Learn -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">
+                    <i class="fas fa-graduation-cap"></i> Skills I Want to Learn
+                </h4>
+            </div>
+            <div class="card-body">
+                {% if want_to_learn_skills %}
+                    <div class="row">
+                        {% for user_skill in want_to_learn_skills %}
+                            <div class="col-md-6 mb-3">
+                                <div class="card">
+                                    <div class="card-body">
+                                        <div class="d-flex justify-content-between align-items-start">
+                                            <div>
+                                                <h5>{{ user_skill.skill.name }}</h5>
+                                                <span class="badge bg-primary">{{ user_skill.skill.category.name }}</span>
+                                            </div>
+                                            <div class="dropdown">
+                                                <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button"
+                                                        data-bs-toggle="dropdown">
+                                                    <i class="fas fa-ellipsis-v"></i>
+                                                </button>
+                                                <ul class="dropdown-menu">
+                                                    <li>
+                                                        <a class="dropdown-item" href="{% url 'edit_skill' user_skill.id %}">
+                                                            <i class="fas fa-edit"></i> Edit
+                                                        </a>
+                                                    </li>
+                                                    <li>
+                                                        <form method="post" action="{% url 'delete_skill' user_skill.id %}"
+                                                              onsubmit="return confirm('Are you sure?');">
+                                                            {% csrf_token %}
+                                                            <button type="submit" class="dropdown-item text-danger">
+                                                                <i class="fas fa-trash"></i> Remove
+                                                            </button>
+                                                        </form>
+                                                    </li>
+                                                </ul>
+                                            </div>
+                                        </div>
+
+                                        {% if user_skill.description %}
+                                            <p class="text-muted mt-2 mb-0">{{ user_skill.description }}</p>
+                                        {% endif %}
+
+                                        <div class="mt-2">
+                                            <a href="{% url 'skill_detail' user_skill.skill.slug %}" class="btn btn-sm btn-outline-primary">
+                                                <i class="fas fa-search"></i> Find Teachers
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted mb-0">
+                        You haven't added any skills you want to learn yet.
+                        <a href="{% url 'add_skill' %}">Add skills you're interested in</a>
+                    </p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+<!-- ============================================ -->
+<!-- templates/skills/add_skill.html -->
+{% extends 'base.html' %}
+
+{% block title %}Add Skill - SkillSwap{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body">
+                <h2 class="card-title mb-4">
+                    <i class="fas fa-plus"></i> Add a Skill
+                </h2>
+
+                <form method="post">
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label for="{{ form.skill.id_for_label }}" class="form-label">Select Skill *</label>
+                        {{ form.skill }}
+                        {% if form.skill.errors %}
+                            <div class="text-danger">{{ form.skill.errors }}</div>
+                        {% endif %}
+                        <small class="form-text text-muted">
+                            Can't find your skill? <a href="{% url 'request_skill' %}">Request a new skill</a>
+                        </small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.skill_type.id_for_label }}" class="form-label">Skill Type *</label>
+                        {{ form.skill_type }}
+                        {% if form.skill_type.errors %}
+                            <div class="text-danger">{{ form.skill_type.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div id="proficiency-section" class="mb-3" style="display: none;">
+                        <label for="{{ form.proficiency_level.id_for_label }}" class="form-label">Proficiency Level</label>
+                        {{ form.proficiency_level }}
+                    </div>
+
+                    <div id="experience-section" class="mb-3" style="display: none;">
+                        <label for="{{ form.years_of_experience.id_for_label }}" class="form-label">Years of Experience</label>
+                        {{ form.years_of_experience }}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.description.id_for_label }}" class="form-label">Description</label>
+                        {{ form.description }}
+                        <small class="form-text text-muted">
+                            Tell others about your experience or what you hope to learn
+                        </small>
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'my_skills' %}" class="btn btn-secondary">
+                            <i class="fas fa-times"></i> Cancel
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Add Skill
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Show/hide proficiency and experience fields based on skill type
+    document.addEventListener('DOMContentLoaded', function() {
+        const skillTypeSelect = document.getElementById('id_skill_type');
+        const proficiencySection = document.getElementById('proficiency-section');
+        const experienceSection = document.getElementById('experience-section');
+
+        function toggleSections() {
+            if (skillTypeSelect.value === 'can_teach') {
+                proficiencySection.style.display = 'block';
+                experienceSection.style.display = 'block';
+            } else {
+                proficiencySection.style.display = 'none';
+                experienceSection.style.display = 'none';
+            }
+        }
+
+        skillTypeSelect.addEventListener('change', toggleSections);
+        toggleSections(); // Run on page load
+    });
+</script>
+{% endblock %}
